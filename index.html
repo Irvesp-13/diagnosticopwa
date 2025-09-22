@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Diagnostico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid min-vh-100 d-flex flex-column justify-content-center align-items-center bg-light">
+        <div class="card shadow-sm w-100" style="max-width: 400px;">
+            <div class="card-body text-center">
+                <h2 class="mb-4">¿Estás aburrido?</h2>
+                <button id="btn-random" class="btn btn-primary w-100 mb-3">Actividad aleatoria</button>
+                <div id="resultado-random" class="alert alert-info mt-3" style="min-height: 48px;"></div>
+                <div class="mb-3">
+                    <label for="tipo" class="form-label">Elige un tipo de actividad</label>
+                    <select id="tipo" class="form-select">
+                        <option value="">Selecciona tipo</option>
+                        <option value="education">Educación</option>
+                        <option value="recreational">Recreativa</option>
+                        <option value="social">Social</option>
+                        <option value="charity">Caridad</option>
+                        <option value="cooking">Cocina</option>
+                        <option value="relaxation">Relajación</option>
+                        <option value="busywork">Trabajo</option>
+                    </select>
+                </div>
+                <button id="btn-tipo" class="btn btn-success w-100 mb-3">Buscar por tipo</button>
+                <div id="resultado-tipo" class="alert alert-info mt-3" style="min-height: 48px; max-height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+    document.getElementById('btn-random').addEventListener('click', function() {
+        fetch('https://api.allorigins.win/raw?url=https://bored-api.appbrewery.com/random')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('resultado-random').innerText = data.activity;
+            })
+            .catch(error => {
+                document.getElementById('resultado-random').innerText = 'Error al obtener la actividad.';
+            });
+    });
+
+    document.getElementById('btn-tipo').addEventListener('click', function() {
+        const tipo = document.getElementById('tipo').value;
+        if (!tipo) {
+            document.getElementById('resultado-tipo').innerText = 'Selecciona un tipo.';
+            return;
+        }
+        fetch(`https://api.allorigins.win/raw?url=https://bored-api.appbrewery.com/filter?type=${tipo}`)
+            .then(response => response.json())
+            .then(data => {
+                if (Array.isArray(data) && data.length > 0) {
+                    const resultadoDiv = document.getElementById('resultado-tipo');
+                    resultadoDiv.innerHTML = `<strong>Tipo ${tipo}:</strong><br><br>`;
+                    data.forEach((item, index) => {
+                        resultadoDiv.innerHTML += `${index + 1}. ${item.activity}<br>`;
+                    });
+                } else {
+                    document.getElementById('resultado-tipo').innerText = 'No se encontró actividad.';
+                }
+            })
+            .catch(error => {
+                document.getElementById('resultado-tipo').innerText = 'Error al obtener la actividad.';
+            });
+    });
+    </script>
+</body>
+</html>
